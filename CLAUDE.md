@@ -20,6 +20,12 @@ Android MCP Server - an SSE-based Model Context Protocol server running as an An
 
 CI runs: `assembleFullDebug`, `lint`, `test` (JDK 21 Temurin, macOS `tart` runner). **Lint is a merge gate but is NOT part of `assemble` — run `./gradlew lint` locally before pushing** or CI will fail on things a local build never showed.
 
+## Build storage
+
+Use private object storage for new CI build outputs passed between jobs. Avoid duplicating published binaries in GitHub Actions artifacts.
+The release workflow keeps R8 mappings and a fallback for failed uploads, and
+keeps the signed Play bundle available for manual Play Console recovery.
+
 ## Architecture
 
 Multi-module Android app. Kotlin, Gradle Kotlin DSL, JVM toolchain 21, min SDK 24, target SDK 36.

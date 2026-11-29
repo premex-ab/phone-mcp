@@ -68,6 +68,7 @@ jobs:
     # for manual Console uploads when a new permission declaration gates the
     # API publish, and as a general escape hatch when the publish step fails.
     - name: Upload Play bundle as workflow artifact
+      id: upload_play_bundle
       uses: actions/upload-artifact@v7
       with:
         name: app-play-release-aab
@@ -82,6 +83,7 @@ jobs:
         tracks: internal
 
     - name: Upload Release Assets to GitHub
+      id: upload_full_apk
       uses: softprops/action-gh-release@v3
       with:
         files: |
@@ -101,7 +103,9 @@ jobs:
           - **Format**: AAB (App Bundle)
           - **Distribution**: Google Play Store
 
-    - name: Upload build artifacts
+    # Keep R8 mappings and other diagnostics. Include a binary here only
+    # if its primary upload did not succeed, so failed releases stay recoverable.
+    - name: Upload release diagnostics and fallback outputs
       uses: actions/upload-artifact@v7
       if: always()
       with:
@@ -112,4 +116,6 @@ jobs:
           app/build/outputs/bundle/playRelease/
           app/build/outputs/mapping/playRelease/
           app/build/outputs/mapping/fullRelease/
+          ${{ steps.upload_full_apk.outcome == 'success' && '!app/build/outputs/apk/full/release/app-full-release.apk' || '' }}
+          ${{ steps.upload_play_bundle.outcome == 'success' && '!app/build/outputs/bundle/playRelease/app-play-release.aab' || '' }}
         retention-days: 30
